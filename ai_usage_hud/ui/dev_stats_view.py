@@ -181,6 +181,7 @@ class DevStatsStrip(QWidget):
         if e is None:
             msg = problem or ("Reading GitHub activity…" if busy else "GitHub activity: waiting for gh")
             lbl = QLabel(self.theme.display(msg))
+            lbl.setTextFormat(Qt.PlainText)
             f = QFont(self.theme.font_family()); f.setPixelSize(9)
             lbl.setFont(f)
             lbl.setStyleSheet(f"color:{self.theme.color('dim')};background:transparent;")
@@ -197,6 +198,7 @@ class DevStatsStrip(QWidget):
 
         def row(text: str, px: int = 10, bold: bool = False, color: Optional[str] = None):
             l = QLabel(self.theme.display(text))
+            l.setTextFormat(Qt.PlainText)
             f = QFont(t.font_family())
             f.setPixelSize(px)
             if bold:
@@ -256,6 +258,7 @@ class _DetailCard(QFrame):
 
         def lbl(text, px=9, bold=False, color="#FFFFFF", wrap=True):
             l = QLabel(text)
+            l.setTextFormat(Qt.PlainText)
             f = QFont(theme.font_family())
             f.setPixelSize(px)
             if bold:
@@ -330,6 +333,7 @@ class _DetailCard(QFrame):
             col.setSpacing(1)
             col.addWidget(lbl(str(v), 8, False, "#FFFFFF", wrap=False))
             bar = QLabel()
+            bar.setTextFormat(Qt.PlainText)
             bar.setFixedSize(34, max(2, int(22 * v / maxv)))
             bar.setStyleSheet("background:#FFFFFF99;border-radius:2px;")
             col.addWidget(bar, 0, Qt.AlignHCenter)
@@ -389,6 +393,7 @@ def save_receipt(store) -> Optional[str]:
     lay.setSpacing(6)
     for i, line in enumerate(lines):
         l = QLabel(line)
+        l.setTextFormat(Qt.PlainText)
         f = QFont("Consolas")
         f.setPixelSize(15 if i == 0 else 12)
         if i == 0:

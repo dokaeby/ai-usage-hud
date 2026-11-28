@@ -95,6 +95,10 @@ class AccountInfo:
     def staleText(self) -> Optional[str]:
         return Staleness.summary(self.stale_reasons)
 
+    @property
+    def stale_text(self) -> Optional[str]:
+        return self.staleText
+
 
 # ---------------------------------------------------------------------------
 # ScreenReadings
@@ -113,10 +117,10 @@ def _read_json(path: Path) -> Optional[dict]:
 
 
 def screen_date(v) -> Optional[datetime]:
-    """ISO date-time, or a plain "2026-12-27" (local midnight)."""
+    """ISO date-time, or a plain "2026-12-27" (local midnight, tz-aware)."""
     if isinstance(v, str) and len(v) == 10:
         try:
-            return datetime.strptime(v, "%Y-%m-%d")
+            return datetime.strptime(v, "%Y-%m-%d").astimezone()
         except ValueError:
             return None
     return fmt_date(v)

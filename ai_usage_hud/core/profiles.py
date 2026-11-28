@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -124,9 +125,15 @@ class ProfilesConfig:
             if provider not in Profile.SUPPORTED_PROVIDERS:
                 problems.append(f"profile {n + 1}: {provider} has no multi-account support yet")
                 continue
+            ks = raw.get("keychainService")
+            if ks is not None and not (
+                    isinstance(ks, str)
+                    and re.fullmatch(r"[A-Za-z0-9 ._\-]{1,128}", ks)):
+                problems.append(f"profile {n + 1}: bad keychainService")
+                continue
             p = Profile(provider=provider, name=name,
                         home=raw.get("home"), config_dir=raw.get("configDir"),
-                        keychain_service=raw.get("keychainService")).expanded(home=home)
+                        keychain_service=ks).expanded(home=home)
             if provider == "codex" and p.home is None:
                 problems.append(f"{p.id}: set \"home\" (its CODEX_HOME)")
                 continue

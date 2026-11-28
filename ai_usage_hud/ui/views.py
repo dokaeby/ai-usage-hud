@@ -57,6 +57,7 @@ class ForecastLine(QWidget):
         rate = self._rate(forecast)
         col = theme.color("warn" if emphasis else "dim")
         cap = QLabel(theme.display(caption))
+        cap.setTextFormat(Qt.PlainText)
         f = QFont(theme.font_family())
         f.setPixelSize(10)
         if emphasis:
@@ -67,6 +68,7 @@ class ForecastLine(QWidget):
         h.addStretch(1)
         if rate:
             rl = QLabel(theme.display(rate))
+            rl.setTextFormat(Qt.PlainText)
             rl.setFont(f)
             rl.setStyleSheet(f"color:{col};background:transparent;")
             h.addWidget(rl)
@@ -126,6 +128,7 @@ class WindowLine(QWidget):
         row.setContentsMargins(0, 0, 0, 0)
 
         lbl = QLabel(theme.display(w.label))
+        lbl.setTextFormat(Qt.PlainText)
         f = QFont(theme.font_family())
         f.setPixelSize(10)
         lbl.setFont(f)
@@ -137,6 +140,7 @@ class WindowLine(QWidget):
             bar = UsageBar(w.used_percent, w.pace_percent, theme.bar, theme, tint)
             row.addWidget(bar, 1)
             pct = QLabel(f"{round(w.used_percent)}%")
+            pct.setTextFormat(Qt.PlainText)
             f2 = QFont(theme.font_family())
             f2.setPixelSize(12)
             f2.setBold(True)
@@ -147,6 +151,7 @@ class WindowLine(QWidget):
             row.addWidget(pct)
         else:
             amt = QLabel(theme.display(w.amount_text or ""))
+            amt.setTextFormat(Qt.PlainText)
             f2 = QFont(theme.font_family())
             f2.setPixelSize(12)
             f2.setBold(True)
@@ -160,6 +165,7 @@ class WindowLine(QWidget):
             row.addWidget(UsageSparkline(spark_vals, tint, theme))
 
         cd = QLabel(T.countdown(w.resets_at, now))
+        cd.setTextFormat(Qt.PlainText)
         f3 = QFont("Consolas" if theme.font == "monospaced" else theme.font_family())
         f3.setPixelSize(10)
         cd.setFont(f3)
@@ -172,6 +178,7 @@ class WindowLine(QWidget):
         indent = int(label_width + 8)
         if w.gauged and w.amount_text:
             a = QLabel(theme.display(w.amount_text))
+            a.setTextFormat(Qt.PlainText)
             f4 = QFont(theme.font_family()); f4.setPixelSize(10)
             a.setFont(f4)
             a.setStyleSheet(f"color:{theme.color('dim')};background:transparent;")
@@ -183,6 +190,7 @@ class WindowLine(QWidget):
             lay.addWidget(tagw)
         elif w.detail:
             d = QLabel(theme.display(T.detail(w.detail)))
+            d.setTextFormat(Qt.PlainText)
             f5 = QFont(theme.font_family()); f5.setPixelSize(9)
             d.setFont(f5)
             d.setStyleSheet(f"color:{theme.color('dim')};background:transparent;")
@@ -235,6 +243,7 @@ class ProviderRow(QWidget):
         (self._compact_row if self.compact else self._full_row)(lay)
         # hover hide button + reorder grip overlays (children of the row)
         self._hide_btn = QLabel("−", self)
+        self._hide_btn.setTextFormat(Qt.PlainText)
         f = QFont()
         f.setPixelSize(12)
         f.setBold(True)
@@ -248,6 +257,7 @@ class ProviderRow(QWidget):
         pid = self.snap.id
         self._hide_btn.mousePressEvent = lambda e, p=pid: hide_provider(self.prefs, p)
         self._reorder_grip = QLabel("≡", self)
+        self._reorder_grip.setTextFormat(Qt.PlainText)
         gf = QFont()
         gf.setPixelSize(8)
         gf.setBold(True)
@@ -327,6 +337,7 @@ class ProviderRow(QWidget):
         row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(Badge(self.snap.info, t, 14))
         nm = QLabel(t.display(self.snap.info.name))
+        nm.setTextFormat(Qt.PlainText)
         f = QFont(t.font_family()); f.setPixelSize(11); f.setBold(True)
         nm.setFont(f)
         nm.setStyleSheet(f"color:{provider_color(self.snap.info, t).name(QColor.HexArgb)};background:transparent;")
@@ -338,12 +349,14 @@ class ProviderRow(QWidget):
         state = self.snap.state
         if state.kind == "idle":
             s = QLabel(t.display(T.t("status.signedIn")))
+            s.setTextFormat(Qt.PlainText)
             f2 = QFont(t.font_family()); f2.setPixelSize(10)
             s.setFont(f2)
             s.setStyleSheet(f"color:{t.color('dim')};background:transparent;")
             row.addWidget(s)
         elif not self.snap.windows:
             off = QLabel(t.display("off"))
+            off.setTextFormat(Qt.PlainText)
             f2 = QFont(t.font_family()); f2.setPixelSize(10)
             off.setFont(f2)
             off.setStyleSheet(f"color:{t.color('dim')};background:transparent;")
@@ -351,6 +364,7 @@ class ProviderRow(QWidget):
         for w in self.snap.windows[:2]:
             txt = f"{round(w.used_percent)}%" if w.gauged else (w.amount_text or "")
             wl = QLabel(txt)
+            wl.setTextFormat(Qt.PlainText)
             f3 = QFont(t.font_family()); f3.setPixelSize(11); f3.setBold(True)
             wl.setFont(f3)
             col = t.color("warn") if (w.forecast and w.forecast.warns_before_reset) else \
@@ -368,6 +382,7 @@ class ProviderRow(QWidget):
         row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(Badge(snap.info, t, 18))
         title = QLabel(self._title())
+        title.setTextFormat(Qt.PlainText)
         f = QFont(t.font_family()); f.setPixelSize(13); f.setBold(True)
         title.setFont(f)
         title.setStyleSheet(
@@ -381,6 +396,7 @@ class ProviderRow(QWidget):
             stale_plan = snap.plan_override is not None and \
                 getattr(account, "stale_text", None) is not None
             plan_lbl = QLabel(t.display(("⚠︎ " if stale_plan else "") + snap.plan))
+            plan_lbl.setTextFormat(Qt.PlainText)
             f2 = QFont(t.font_family()); f2.setPixelSize(10)
             plan_lbl.setFont(f2)
             col = t.color("warn") if stale_plan else t.color("dim")
@@ -395,6 +411,7 @@ class ProviderRow(QWidget):
         stale = getattr(account, "stale_text", None) if account else None
         if stale:
             sl = QLabel(t.display(f"⚠︎ billing screen {stale.lower()}"))
+            sl.setTextFormat(Qt.PlainText)
             f3 = QFont(t.font_family()); f3.setPixelSize(9)
             sl.setFont(f3)
             sl.setStyleSheet(f"color:{t.color('warn')};background:transparent;")
@@ -403,6 +420,7 @@ class ProviderRow(QWidget):
         state = snap.state
         if state.kind == "loading":
             l = QLabel("…")
+            l.setTextFormat(Qt.PlainText)
             f4 = QFont(t.font_family()); f4.setPixelSize(10)
             l.setFont(f4)
             l.setStyleSheet(f"color:{t.color('dim')};background:transparent;")
@@ -419,6 +437,7 @@ class ProviderRow(QWidget):
                 lay.addWidget(wl)
             if snap.stale_note:
                 sl = QLabel(t.display("◷ " + T.stale(snap.stale_note, self.now)))
+                sl.setTextFormat(Qt.PlainText)
                 f5 = QFont(t.font_family()); f5.setPixelSize(9)
                 sl.setFont(f5)
                 sl.setStyleSheet(f"color:{t.color('dim')};background:transparent;")
@@ -432,6 +451,7 @@ class ProviderRow(QWidget):
                     from ..fmt import clock as _clk
                     exp_s = f" · until {_clk(exp) if hasattr(exp, 'year') else exp}"
                 cl = QLabel(t.display(f"↻ {title} {_cget(c, 'amount', '') or ''}{exp_s}"))
+                cl.setTextFormat(Qt.PlainText)
                 f6 = QFont(t.font_family()); f6.setPixelSize(9)
                 cl.setFont(f6)
                 cl.setStyleSheet(
@@ -447,6 +467,7 @@ class ProviderRow(QWidget):
                 if T.t("stale.logs") and msg.startswith("token-refresh-waiting"):
                     msg = T.t("stale.logs")
             l = QLabel(t.display(msg))
+            l.setTextFormat(Qt.PlainText)
             f7 = QFont(t.font_family()); f7.setPixelSize(9)
             l.setFont(f7)
             l.setStyleSheet(f"color:{t.color('dim')};background:transparent;")
@@ -459,6 +480,7 @@ class ProviderRow(QWidget):
             note = self._connect_note()
             if note:
                 nl = QLabel(note)
+                nl.setTextFormat(Qt.PlainText)
                 f8 = QFont(t.font_family()); f8.setPixelSize(9)
                 nl.setFont(f8)
                 nl.setStyleSheet(
@@ -467,6 +489,7 @@ class ProviderRow(QWidget):
                 row2.addWidget(nl, 1)
             else:
                 ml = QLabel(t.display(state.message or ""))
+                ml.setTextFormat(Qt.PlainText)
                 f8 = QFont(t.font_family()); f8.setPixelSize(9)
                 ml.setFont(f8)
                 ml.setStyleSheet(f"color:{t.color('dim')};background:transparent;")
@@ -561,6 +584,7 @@ class ProviderRow(QWidget):
                                   health=health, logged=logged)
         elif logged:
             content = QLabel(logged)
+            content.setTextFormat(Qt.PlainText)
             content.setStyleSheet("color:#FFFFFF;background:transparent;")
             content.setWordWrap(True)
             content.setFixedWidth(280)
@@ -653,6 +677,7 @@ class _Header(QWidget):
         row.setContentsMargins(0, 0, 0, 0)
 
         title = QLabel(t.header_text(self.count))
+        title.setTextFormat(Qt.PlainText)
         f = QFont(t.font_family()); f.setPixelSize(11); f.setBold(True)
         title.setFont(f)
         title.setStyleSheet(f"color:{t.color('dim')};background:transparent;")
@@ -664,6 +689,7 @@ class _Header(QWidget):
         status = self._status_text()
         if status:
             st = QLabel(t.display(status))
+            st.setTextFormat(Qt.PlainText)
             f2 = QFont(t.font_family()); f2.setPixelSize(10)
             st.setFont(f2)
             st.setStyleSheet(f"color:{t.color('dim')};background:transparent;")
@@ -690,12 +716,14 @@ class _Header(QWidget):
             mrow.setSpacing(6)
             mrow.setContentsMargins(0, 0, 0, 0)
             ml = QLabel(t.display("Monthly"))
+            ml.setTextFormat(Qt.PlainText)
             f3 = QFont(t.font_family()); f3.setPixelSize(10)
             ml.setFont(f3)
             ml.setStyleSheet(f"color:{t.color('dim')};background:transparent;")
             mrow.addWidget(ml)
             txt = getattr(mt, "text", "") or (mt[0] if isinstance(mt, tuple) else "")
             mv = QLabel(txt)
+            mv.setTextFormat(Qt.PlainText)
             f4 = QFont(t.font_family()); f4.setPixelSize(12); f4.setBold(True)
             mv.setFont(f4)
             mv.setStyleSheet(f"color:{t.color('fg')};background:transparent;")
@@ -705,6 +733,7 @@ class _Header(QWidget):
             of = getattr(mt, "of", None) or (mt[2] if isinstance(mt, tuple) and len(mt) > 2 else None)
             if read is not None and of is not None:
                 pl = QLabel(t.display(f"price read for {read} of {of}"))
+                pl.setTextFormat(Qt.PlainText)
                 f5 = QFont(t.font_family()); f5.setPixelSize(9)
                 pl.setFont(f5)
                 pl.setStyleSheet(f"color:{t.color('dim')};background:transparent;")
@@ -775,8 +804,16 @@ class HudView(QWidget):
         # clear
         while self._lay.count():
             it = self._lay.takeAt(0)
-            if it.widget():
-                it.widget().deleteLater()
+            w = it.widget()
+            if w is not None:
+                w.deleteLater()
+            else:
+                # spacer/stretch items own no widget — free the C++ object
+                try:
+                    from shiboken6 import delete as _sdel
+                    _sdel(it)
+                except Exception:
+                    pass
         self._rows_widget = None
         now = utcnow()
         items = self._visible()
@@ -792,6 +829,7 @@ class HudView(QWidget):
 
         if not items:
             lbl = QLabel(t.display(EMPTY_TEXT))
+            lbl.setTextFormat(Qt.PlainText)
             f = QFont(t.font_family()); f.setPixelSize(10)
             lbl.setFont(f)
             lbl.setStyleSheet(f"color:{t.color('dim')};background:transparent;")

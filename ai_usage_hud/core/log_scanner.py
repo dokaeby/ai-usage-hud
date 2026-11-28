@@ -208,9 +208,9 @@ class UsageLedger:
 
     def daily_totals(self, prices: PriceTable) -> list:
         out = []
-        for day, rows in self.days.items():
+        for day, rows in list(self.days.items()):
             by_source = {}
-            for key, u in rows.items():
+            for key, u in list(rows.items()):
                 parts = key.split("|", 1)
                 source = parts[0]
                 model = parts[1] if len(parts) > 1 else "unknown"
@@ -266,10 +266,10 @@ class UsageLedger:
                                    tz=timezone.utc), tz)
         acc = {}
         prefix = f"{source}|"
-        for day, rows in self.days.items():
+        for day, rows in list(self.days.items()):
             if day < cutoff:
                 continue
-            for key, u in rows.items():
+            for key, u in list(rows.items()):
                 if key.startswith(prefix):
                     model = key[len(prefix):]
                     acc[model] = acc.get(model, TokenUsage()) + u

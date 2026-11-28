@@ -7,6 +7,7 @@ cache   : price table, FX rates
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -77,7 +78,10 @@ def cache_file(name: str) -> Path:
 
 
 def icon_path(pid: str) -> Path:
-    return CONFIG / "icons" / f"{pid}.png"
+    # Provider ids can come from user JSON (providers.json) — keep the icon
+    # filename inside the icons dir no matter what the id contains.
+    safe = re.sub(r"[^A-Za-z0-9_.@-]", "_", pid)
+    return CONFIG / "icons" / f"{safe}.png"
 
 
 def vscode_hosts() -> list[str]:

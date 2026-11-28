@@ -64,6 +64,10 @@ def _icons_dir() -> Path:
 
 
 def _get(url: str, timeout: float = 15.0) -> bytes:
+    # Icon URLs can be extracted from remote pages — http(s) only, never
+    # file:// or other schemes urllib would happily open.
+    if urlparse(url).scheme not in ("http", "https"):
+        raise OSError(f"refusing non-http(s) URL: {url[:80]}")
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         if r.status != 200:
@@ -125,6 +129,8 @@ def icon_links(html: str, base: str) -> list[str]:
             continue
         href = href_m.group(1)
         url = urljoin(base, href)
+        if urlparse(url).scheme not in ("http", "https"):
+            continue
         size_m = re.search(_ATTR_RE.format(name="sizes"), tag, re.IGNORECASE)
         size = 0
         if size_m:

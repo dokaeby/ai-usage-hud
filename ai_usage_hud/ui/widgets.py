@@ -682,6 +682,7 @@ class TagRow(QWidget):
         cur: list[QLabel] = []
         for tag in self.tags:
             lbl = QLabel(tag)
+            lbl.setTextFormat(Qt.PlainText)
             f = QFont(self.theme.font_family())
             f.setPixelSize(8)
             lbl.setFont(f)
@@ -762,6 +763,7 @@ class AccountCard(QFrame):
         def lbl(text: str, px: int = 11, bold: bool = False,
                 color: str = "#FFFFFF"):
             l = QLabel(text)
+            l.setTextFormat(Qt.PlainText)
             f = QFont()
             f.setPixelSize(px)
             if bold:
@@ -873,6 +875,7 @@ class HiddenServicesList(QFrame):
 
         def lbl(text, px=11, bold=False, color="#FFFFFF"):
             l = QLabel(text)
+            l.setTextFormat(Qt.PlainText)
             f = QFont(); f.setPixelSize(px)
             if bold: f.setBold(True)
             l.setFont(f)
@@ -997,8 +1000,15 @@ class FamilyGroupView(QWidget):
     def refresh(self):
         while self.layout().count():
             item = self.layout().takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
+            w = item.widget()
+            if w is not None:
+                w.deleteLater()
+            else:
+                try:
+                    from shiboken6 import delete as _sdel
+                    _sdel(item)
+                except Exception:
+                    pass
         self._build()
 
     def _build(self):
@@ -1009,6 +1019,7 @@ class FamilyGroupView(QWidget):
         if self.collapsed:
             summary = " · ".join(_family_summary(m, self.theme) for m in self.members)
             lbl = QLabel(self.theme.display(summary))
+            lbl.setTextFormat(Qt.PlainText)
             f = QFont(self.theme.font_family())
             f.setPixelSize(9)
             lbl.setFont(f)
@@ -1037,6 +1048,7 @@ class FamilyGroupView(QWidget):
         h.setContentsMargins(0, 0, 0, 0)
         h.setSpacing(6)
         chev = QLabel("▸" if self.collapsed else "▾")
+        chev.setTextFormat(Qt.PlainText)
         f = QFont(); f.setPixelSize(9); f.setBold(True)
         chev.setFont(f)
         chev.setStyleSheet(f"color:{self.theme.color('dim')};background:transparent;")
@@ -1046,6 +1058,7 @@ class FamilyGroupView(QWidget):
         chev.mousePressEvent = lambda e, f=fid: self._toggle(f)
         h.addWidget(chev)
         name_lbl = QLabel(self.theme.display(self.family["name"]))
+        name_lbl.setTextFormat(Qt.PlainText)
         f2 = QFont(self.theme.font_family())
         f2.setPixelSize(11 if self.compact else 13)
         f2.setBold(True)
@@ -1059,6 +1072,7 @@ class FamilyGroupView(QWidget):
         plan = getattr(account, "plan", None) if account else None
         if plan:
             pl = QLabel(self.theme.display(plan))
+            pl.setTextFormat(Qt.PlainText)
             f3 = QFont(self.theme.font_family()); f3.setPixelSize(10)
             pl.setFont(f3)
             pl.setStyleSheet(f"color:{self.theme.color('dim')};background:transparent;")
@@ -1070,6 +1084,7 @@ class FamilyGroupView(QWidget):
             from ..fmt import amount
             txt = amount(price, currency) + self.theme.display("/mo")
             pr = QLabel(txt)
+            pr.setTextFormat(Qt.PlainText)
             f4 = QFont(self.theme.font_family()); f4.setPixelSize(10); f4.setBold(True)
             pr.setFont(f4)
             pr.setStyleSheet(f"color:{self.theme.color('fg')};background:transparent;")
@@ -1366,6 +1381,7 @@ class CombatLog(QFrame):
         h.setSpacing(6)
         from ..fmt import clock
         ts = QLabel(f"[{clock(line.at)}]")
+        ts.setTextFormat(Qt.PlainText)
         ts.setStyleSheet(f"color:{theme.color('dim')};background:transparent;")
         f = QFont("Georgia")
         f.setPixelSize(10)
@@ -1374,6 +1390,7 @@ class CombatLog(QFrame):
         colors = {"info": theme.color("fg"), "heal": "#FFD966",
                   "warn": theme.color("warn"), "danger": theme.color("danger")}
         body = QLabel(line.text)
+        body.setTextFormat(Qt.PlainText)
         body.setStyleSheet(f"color:{colors.get(line.kind, theme.color('fg'))};background:transparent;")
         body.setFont(f)
         body.setTextInteractionFlags(Qt.TextSelectableByMouse)

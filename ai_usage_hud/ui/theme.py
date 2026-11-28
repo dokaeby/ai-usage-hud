@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
@@ -171,14 +172,22 @@ class Theme:
     prompt: Optional[str] = None
 
     # -- colours -------------------------------------------------------
+    # Theme JSON is user-editable; colour strings are interpolated into Qt
+    # stylesheets, so only accept plain hex colours (#RGB…#RRGGBBAA).
+    _HEX = re.compile(r"^#[0-9a-fA-F]{3,8}$")
+
+    @classmethod
+    def _safe_color(cls, v, default):
+        return v if isinstance(v, str) and cls._HEX.match(v) else default
+
     def color(self, key: str, default: str = "#FFFFFF") -> str:
         v = self.colors.get(key)
-        return v if isinstance(v, str) and v else default
+        return self._safe_color(v, default)
 
     @property
     def border(self) -> Optional[str]:
         v = self.colors.get("border")
-        return v if isinstance(v, str) and v else None
+        return self._safe_color(v, None)
 
     # -- Qt-facing helpers ---------------------------------------------
     def qcolor(self, key: str, alpha: float = 1.0):
@@ -217,7 +226,9 @@ class Theme:
 
     def tint_hex(self, color_hex: str) -> str:
         """Provider tint: monochrome themes paint everything fg."""
-        return self.color("fg") if self.monochrome else color_hex
+        if self.monochrome:
+            return self.color("fg")
+        return self._safe_color(color_hex, self.color("fg"))
 
 
 # ---------------------------------------------------------------------------
@@ -303,7 +314,7 @@ def _resolve(spec: dict, by_id: dict, problems: list[str]) -> Theme:
     if bd_type not in ("material", "solid", "clear"):
         bd_type = "material"
     bd = {"type": bd_type,
-          "color": backdrop.get("color"),
+          "color": Theme._safe_color(backdrop.get("color"), None),
           "opacity": backdrop.get("opacity")}
     return Theme(
         id=str(merged.get("id", "clean")),
